@@ -1,66 +1,85 @@
-# Hany El34ry — Portfolio
+# Hany El34ry — Neo-Grid HUD Portfolio
 
-A single-page cyberpunk / sci-fi HUD portfolio built with React, Three.js and Tailwind CSS.
-Everything lives in one `index.html` file. There is no build step.
+A cyberpunk / sci-fi HUD portfolio engineered with **React 18**, **Vite**, **Tailwind CSS**, and **Three.js** (custom GLSL Fresnel hologram shader).
 
-## Project structure
+Live deployment target: **[hany-el34ry.vercel.app](https://hany-el34ry.vercel.app)**
 
-```
+---
+
+## Architecture & Project Structure
+
+```text
 .
-├── index.html            # the entire site (code, styles, embedded images)
-├── Hany_Elashry_CV.pdf   # CV linked from the Credentials section
-└── README.md
+├── index.html                      # Entry HTML, SEO/OpenGraph tags, JSON-LD Person schema
+├── package.json                    # Vite, React 18, Tailwind CSS v4, Three.js
+├── vite.config.js                  # Build config with separate Three.js chunking
+├── public/
+│   ├── Hany_Elashry_CV.pdf         # 1-page ATS CV served at /Hany_Elashry_CV.pdf
+│   ├── og-image.png                # Optimized 1200×630 social preview card (<190 KB)
+│   ├── favicon.ico / favicon.png   # Glitch monogram icons
+│   ├── apple-touch-icon.png
+│   └── assets/
+│       ├── world-bg.webp           # Parallax cyberpunk megastructure backdrop (with .jpg fallback)
+│       ├── robot.bin.gz            # Quantized gzipped 3D robot mesh (Int16 pos / Int8 normals)
+│       └── robot-tex.webp          # Grayscale luminance texture for hologram shader
+└── src/
+    ├── main.jsx                    # React root mount
+    ├── App.jsx                     # HUD layout, scroll telemetry & reveal observer
+    ├── data/
+    │   └── portfolio.js            # Single source of truth (projects, experience, certs, links)
+    ├── hooks/
+    │   └── usePortfolioHooks.js    # Responsive breakpoint, Africa/Cairo clock, scroll-spy
+    ├── styles/
+    │   └── hud.css                 # Neo-Grid HUD variables, chamfered .glass variants, glitch & animations
+    └── components/
+        ├── World.jsx               # Seamless parallax city backdrop & left-to-right vignette
+        ├── Header.jsx              # Minimal fixed HUD header with active section links
+        ├── Hero.jsx                # Glitch hero, clean vertical nav & 3D hologram robot
+        ├── About.jsx               # Capability bars & 2×2 system spec glass cards
+        ├── Credentials.jsx         # Experience & Education (3.7 GPA), Certs & CV download
+        ├── Projects.jsx            # 6 flagship projects (3×2 grid) with Live & Code links
+        ├── Contact.jsx             # Channel cards & Web3Forms transmission form
+        └── Robot.jsx               # Async Three.js hologram with off-screen GPU pause
 ```
 
-## Tech stack
+---
 
-- **React 18** (UMD build) with in-browser **Babel**
-- **Three.js r128** for the 3D elements
-- **Tailwind CSS** via CDN
-- **Google Fonts:** Rajdhani, Share Tech Mono
+## Key Engineering Highlights
 
-All libraries load from CDNs, so visitors need an internet connection.
-No `assets/` folder is required: images are embedded in `index.html`.
+- **Sub-Second First Paint:** Extracted `2.91 MB` of inline base64 assets and eliminated in-browser `@babel/standalone` + Tailwind Play CDN. Initial HTML is `~4 KB`; Three.js and the binary hologram mesh load asynchronously while the HUD renders immediately.
+- **Battery-Conscious WebGL:** Custom GLSL Fresnel + scanline hologram tracks the cursor relative to its projected head coordinates, switches to bust mode on mobile, gracefully falls back if WebGL is unavailable, and pauses `requestAnimationFrame` via `IntersectionObserver` when scrolled off-screen.
+- **Single-File Content Editing:** Every project, metric, experience bullet, certificate, and social URL lives in [`src/data/portfolio.js`](./src/data/portfolio.js).
 
-## Run locally
+---
 
-Open `index.html` in a browser, or serve the folder:
+## Local Development
 
 ```bash
-npx serve .
-# or
-python3 -m http.server 3000
+# Install dependencies
+npm install
+
+# Start local dev server
+npm run dev
+
+# Build production bundle into dist/
+npm run build
+
+# Preview production build locally
+npm run preview
 ```
+
+---
 
 ## Deploy on Vercel
 
-1. Put `index.html` and `Hany_Elashry_CV.pdf` in the same folder (project root).
-2. Push to GitHub and import the repo in Vercel, **or** run `vercel` in the folder.
-3. Framework preset: **Other**. No build command and no output directory needed.
+1. Push the repository to GitHub and import it into **Vercel** (or run `vercel` from the project root).
+2. Vercel automatically detects **Vite** (`npm run build`, output directory `dist`).
+3. Static files in `public/` are served from the root URL (e.g. `https://hany-el34ry.vercel.app/Hany_Elashry_CV.pdf`).
 
-The CV will be served at `https://<your-site>.vercel.app/Hany_Elashry_CV.pdf`.
-The filename is case-sensitive.
-
-## Common edits
-
-All edits are in `index.html`.
-
-| What | Where |
-| --- | --- |
-| CV file path | `CV_URL` constant near the Credentials section |
-| Education entries | `EDU` array |
-| Certifications | `CERTS` array and the JSX block, currently commented out. Uncomment both when you have certificates, and restore `mt-8` on the "CURRICULUM VITAE" heading. |
-| Projects | `PROJECTS` array (title, status, description, link, tags) |
-| Contact email / links | `EMAIL` constant and the `ch` array inside `Contact()` |
-
-## Notes
-
-- The contact form opens the visitor's mail app (`mailto:`) rather than sending through a server.
-- Tailwind CDN and in-browser Babel are intended for development. They work fine here, but for faster first loads you can later move to a precompiled build (e.g. Vite).
-- 3D model credit: Meshy AI.
+---
 
 ## Contact
 
-- Email: hanyelashry323@gmail.com
-- GitHub: [hany73-max](https://github.com/hany73-max)
-- LinkedIn: [hany-34ry](https://www.linkedin.com/in/hany-34ry/)
+- **Email:** [hanyelashry323@gmail.com](mailto:hanyelashry323@gmail.com)
+- **GitHub:** [hany73-max](https://github.com/hany73-max)
+- **LinkedIn:** [hany-34ry](https://www.linkedin.com/in/hany-34ry/)
